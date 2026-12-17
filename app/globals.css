@@ -1,26 +1,300 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Class-based dark mode — toggle .dark on <html> */
+@variant dark (&:where(.dark, .dark *));
 
+/* ── Font wiring ──────────────────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Map design tokens → Tailwind utilities */
+  --color-bg:       var(--bg);
+  --color-surface:  var(--bg-surface);
+  --color-card:     var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-fg:       var(--fg);
+  --color-muted:    var(--fg-muted);
+  --color-subtle:   var(--fg-subtle);
+  --color-accent:   var(--accent);
+  --color-accent2:  var(--accent-2);
+  --color-border:   var(--border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ── Light mode tokens ────────────────────────────────────────────────── */
+:root {
+  --bg:          #ffffff;
+  --bg-surface:  #f8fafc;
+  --bg-card:     #ffffff;
+  --bg-elevated: #f0f4f8;
+
+  --fg:          #0f172a;
+  --fg-muted:    #475569;
+  --fg-subtle:   #94a3b8;
+
+  --accent:      #4f46e5;
+  --accent-2:    #0891b2;
+  --accent-glow: rgba(79, 70, 229, 0.25);
+
+  --border:      rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.18);
+
+  --shadow-sm:  0 1px 2px rgba(0,0,0,0.05);
+  --shadow:     0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.04);
+  --shadow-md:  0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+  --shadow-lg:  0 20px 25px -5px rgba(0,0,0,0.08), 0 10px 10px -5px rgba(0,0,0,0.03);
+}
+
+/* ── Dark mode tokens ─────────────────────────────────────────────────── */
+.dark {
+  --bg:          #09090f;
+  --bg-surface:  #0f0f1a;
+  --bg-card:     #131320;
+  --bg-elevated: #1a1a2e;
+
+  --fg:          #f1f5f9;
+  --fg-muted:    #94a3b8;
+  --fg-subtle:   #64748b;
+
+  --accent:      #818cf8;
+  --accent-2:    #22d3ee;
+  --accent-glow: rgba(129, 140, 248, 0.2);
+
+  --border:        rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --shadow-sm:  0 1px 2px rgba(0,0,0,0.4);
+  --shadow:     0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -1px rgba(0,0,0,0.3);
+  --shadow-md:  0 10px 15px -3px rgba(0,0,0,0.5), 0 4px 6px -2px rgba(0,0,0,0.35);
+  --shadow-lg:  0 20px 25px -5px rgba(0,0,0,0.6), 0 10px 10px -5px rgba(0,0,0,0.4);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--fg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Section scroll offset for sticky nav */
+section[id] {
+  scroll-margin-top: 72px;
+}
+
+/* ── Custom utilities ─────────────────────────────────────────────────── */
+@utility gradient-text {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility glass {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+@utility glow-accent {
+  box-shadow: 0 0 24px var(--accent-glow), 0 0 60px var(--accent-glow);
+}
+
+/* ── Selection ────────────────────────────────────────────────────────── */
+::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--fg);
+}
+
+/* ── Focus ────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 3px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   Phase 3 — Animation & effect system
+   ════════════════════════════════════════════════════════════════════════ */
+
+/* ── Shimmer gradient text ──────────────────────────────────────────────── */
+@utility shimmer-text {
+  background: linear-gradient(
+    90deg,
+    var(--accent) 0%,
+    var(--accent-2) 25%,
+    #a78bfa 50%,
+    var(--accent-2) 75%,
+    var(--accent) 100%
+  );
+  background-size: 300% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer-move 4s linear infinite;
+}
+
+@keyframes shimmer-move {
+  0%   { background-position: 100% center; }
+  100% { background-position: -100% center; }
+}
+
+/* ── Aurora blobs ───────────────────────────────────────────────────────── */
+.aurora-blob {
+  filter: blur(80px);
+  will-change: transform;
+}
+
+.aurora-blob-1 {
+  background: var(--accent);
+  opacity: 0.05;
+  animation: aurora-drift-1 25s ease-in-out infinite;
+}
+
+.aurora-blob-2 {
+  background: #7c3aed;
+  opacity: 0.04;
+  animation: aurora-drift-2 32s ease-in-out infinite;
+}
+
+.aurora-blob-3 {
+  background: var(--accent-2);
+  opacity: 0.04;
+  animation: aurora-drift-3 28s ease-in-out infinite;
+}
+
+:where(.dark) .aurora-blob-1 { opacity: 0.15; }
+:where(.dark) .aurora-blob-2 { opacity: 0.12; }
+:where(.dark) .aurora-blob-3 { opacity: 0.10; }
+
+@keyframes aurora-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25%  { transform: translate(40px, -60px) scale(1.08); }
+  50%  { transform: translate(-30px, 30px) scale(0.95); }
+  75%  { transform: translate(60px, 40px) scale(1.05); }
+}
+
+@keyframes aurora-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(-60px, 50px) scale(1.12); }
+  66%  { transform: translate(40px, -30px) scale(0.92); }
+}
+
+@keyframes aurora-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  40%  { transform: translate(30px, 60px) scale(0.9); }
+  80%  { transform: translate(-50px, -20px) scale(1.1); }
+}
+
+/* ── Cursor spotlight + dot grid ───────────────────────────────────────── */
+.cursor-spotlight {
+  background: radial-gradient(650px circle at var(--cx, -9999px) var(--cy, -9999px), rgba(79,70,229,0.06), transparent 70%);
+}
+
+:where(.dark) .cursor-spotlight {
+  background: radial-gradient(650px circle at var(--cx, -9999px) var(--cy, -9999px), rgba(129,140,248,0.08), transparent 70%);
+}
+
+.dot-grid-base {
+  background-image: radial-gradient(circle 1px at 1px 1px, rgba(99,102,241,0.06) 1px, transparent 0);
+  background-size: 28px 28px;
+}
+
+:where(.dark) .dot-grid-base {
+  background-image: radial-gradient(circle 1px at 1px 1px, rgba(129,140,248,0.09) 1px, transparent 0);
+}
+
+.dot-grid-cursor {
+  background-image: radial-gradient(circle 1px at 1px 1px, rgba(99,102,241,0.4) 1px, transparent 0);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(circle 180px at var(--mx, -9999px) var(--my, -9999px), black 0%, transparent 100%);
+  mask-image: radial-gradient(circle 180px at var(--mx, -9999px) var(--my, -9999px), black 0%, transparent 100%);
+}
+
+:where(.dark) .dot-grid-cursor {
+  background-image: radial-gradient(circle 1px at 1px 1px, rgba(129,140,248,0.5) 1px, transparent 0);
+}
+
+/* ── Photo animations ───────────────────────────────────────────────────── */
+@keyframes float-y {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-10px); }
+}
+
+.photo-float {
+  animation: float-y 5s ease-in-out infinite;
+}
+
+@keyframes ring-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.ring-spin {
+  animation: ring-spin 10s linear infinite;
+}
+
+/* ── Marquee ───────────────────────────────────────────────────────────── */
+@keyframes marquee-scroll {
+  from { transform: translateX(-50%); }
+  to   { transform: translateX(0); }
+}
+
+.marquee-track {
+  animation: marquee-scroll 60s linear infinite;
+}
+
+.marquee-container:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ── Magnetic button shine sweep ────────────────────────────────────────── */
+.magnetic-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.magnetic-shine::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -80%;
+  width: 50%; height: 100%;
+  background: linear-gradient(to right, transparent, rgba(255,255,255,0.14), transparent);
+  transform: skewX(-15deg);
+  pointer-events: none;
+}
+
+.magnetic-shine:hover::after {
+  left: 150%;
+  transition: left 0.5s ease;
+}
+
+/* ── Reduced motion — disable every animation/transition ─────────────────
+   Also handles touch devices that inherit prefers-reduced-motion          */
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob,
+  .photo-float,
+  .ring-spin,
+  .shimmer-text {
+    animation: none !important;
+  }
+
+  .magnetic-shine::after {
+    display: none;
+  }
 }

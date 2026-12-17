@@ -88,6 +88,13 @@ export interface Conference {
   year: string;
 }
 
+export interface ExtracurricularActivity {
+  title: string;
+  org: string;
+  year: string;
+  note?: string;
+}
+
 export interface Reference {
   name: string;
   title: string;
@@ -370,6 +377,39 @@ export const siteConfig = {
 
   // ── Languages ─────────────────────────────────────────────────────────────
   languages: ['English — Fluent (Medium of Instruction · English Proficiency Certificate, PIEAS)'],
+
+  // ── Extracurricular Activities ───────────────────────────────────────────
+  extracurricular: [
+    {
+      title: 'Volleyball Runner-Up',
+      org: 'Inter-Departmental Sports Gala, PIEAS',
+      year: '2023',
+      note: 'Sportics PIEAS',
+    },
+    {
+      title: 'Poster Presentation, AiML-Com25',
+      org: 'Institute of Space Technology, Islamabad',
+      year: '2025',
+      note: 'British Council · i-SIT Islamabad Chapter',
+    },
+    {
+      title: 'Dart Winner',
+      org: 'Sports Week Spring, PIEAS',
+      year: '2023',
+      note: 'Sportics PIEAS',
+    },
+    {
+      title: 'Cricket Winner',
+      org: 'Sports Week Spring, PIEAS',
+      year: '2023',
+      note: 'Sportics PIEAS',
+    },
+    {
+      title: 'Webinar Participant — AI & ML Applications in Software Engineering',
+      org: 'UET Lahore (NWF)',
+      year: '2024',
+    },
+  ] as ExtracurricularActivity[],
 
   // ── Academic References ───────────────────────────────────────────────────
   references: [

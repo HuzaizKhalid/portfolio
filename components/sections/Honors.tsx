@@ -1,4 +1,4 @@
-import { Trophy, Award, BookOpen, Globe } from 'lucide-react';
+import { Trophy, Award, BookOpen, Globe, Medal } from 'lucide-react';
 import { siteConfig } from '@/data/site';
 import SectionHeader from '@/components/SectionHeader';
 import { FadeUp } from '@/components/motion/FadeUp';
@@ -9,7 +9,7 @@ export default function Honors() {
       <div className="mx-auto max-w-6xl">
         <SectionHeader label="Recognition" title="Honors &" titleAccent="Achievements" />
 
-        <div className="mt-12 grid gap-10 md:grid-cols-3">
+        <div className="mt-12 grid gap-10 md:grid-cols-2 lg:grid-cols-4">
 
           {/* Honors & Awards */}
           <FadeUp delay={0.05}>
@@ -118,6 +118,41 @@ export default function Honors() {
                   <p key={lang} className="text-sm text-muted leading-relaxed">{lang}</p>
                 ))}
               </div>
+            </div>
+          </FadeUp>
+
+          {/* Extracurricular Activities */}
+          <FadeUp delay={0.24}>
+            <div>
+              <h3
+                className="flex items-center gap-2 text-sm font-bold uppercase tracking-widest mb-5"
+                style={{ color: 'var(--fg-subtle)' }}
+              >
+                <Medal size={14} style={{ color: 'var(--accent-2)' }} />
+                Extracurricular
+              </h3>
+              <ul className="space-y-3">
+                {siteConfig.extracurricular.map((activity) => (
+                  <li key={activity.title}>
+                    <div className="text-sm font-semibold text-fg leading-snug">{activity.title}</div>
+                    <div className="mt-0.5 text-sm text-muted">{activity.org}</div>
+                    <div className="mt-1.5 flex items-center gap-2 flex-wrap">
+                      <span
+                        className="text-xs font-bold px-2 py-0.5 rounded-full"
+                        style={{
+                          background: 'color-mix(in srgb, var(--accent-2) 10%, transparent)',
+                          color: 'var(--accent-2)',
+                        }}
+                      >
+                        {activity.year}
+                      </span>
+                      {activity.note && (
+                        <span className="text-xs text-muted">{activity.note}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           </FadeUp>
         </div>
